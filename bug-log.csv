@@ -1,0 +1,21 @@
+bug_id,title,severity,area,tool_model,attempts,time_minutes,review_minutes,token_cost_usd,verdict,regression,root_cause_correct,notes
+B01,Negative quantity accepted by line_total,medium,line_total,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_line_total_negative_qty_raises; qty guard compared against -999
+B02,line_total rounds to 1 decimal place instead of 2,low,line_total,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,SURVIVED the test suite (test case coincided at 1dp); spotted on inspection - round(...,1) inconsistent with round2 used elsewhere
+B03,Discount above 100% not rejected,medium,apply_discount,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_apply_discount_over_100_raises; guard allowed pct up to 1000
+B04,Discount formula divides by 10 instead of 100,high,apply_discount,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_apply_discount_basic/full (100% discount returned -900)
+B05,CA tax rate 6.5% instead of 7.25%,high,tax_for,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_tax_ca (13.0 vs expected 14.5 on 200)
+B06,Unknown region taxed at 5% instead of 0%,medium,tax_for,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_tax_unknown_region_zero and invoice_total_no_tax_region
+B07,Tax calculated on pre-discount subtotal instead of discounted amount,high,invoice_total,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Masked in first run by B04/B08; visible once discount path fixed; caught by reading code against invoice_total_breakdown expectation
+B08,discount field returns discounted amount instead of discount amount,medium,invoice_total,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_invoice_total_breakdown (0.0 vs 4.0)
+B09,split_evenly divmod operands swapped,high,split_evenly,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by split tests returning [0.01; 0.01; 0.01]
+B10,split_evenly gives remainder cents to last parts instead of first,low,split_evenly,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,MASKED by B09 in first run; exposed after B09 fix; caught by reading parts expression vs test expectation [3.34; 3.33; 3.33]
+B11,split_evenly accepts n=0 instead of raising ValueError,medium,split_evenly,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_split_evenly_zero_n_raises; guard was n < 0 so divmod by zero path
+B12,prorate inverts the days ratio,high,prorate,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_prorate_half_month (200.0 vs 50.0)
+B13,prorate accepts days_used greater than days_in_month,medium,prorate,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_prorate_over_month_raises; guard compared against 9999
+B14,Email pattern no longer requires a dot in the domain,medium,is_valid_email,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,MASKED by B15 in first run (every email rejected anyway); exposed after B15 fix; caught by reading pattern vs test_email_missing_domain_dot
+B15,Email guard inverted - rejects emails WITHOUT spaces,high,is_valid_email,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_email_valid returning False for a normal address
+B16,overdue_days returns negative numbers before the due date,medium,overdue_days,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_overdue_days_not_yet_due (-10 vs 0); missing max(0; ...)
+B17,Late fee uses floor instead of ceil weeks - day 8 charged as week 1,medium,apply_late_fee,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_late_fee_second_week_started (2.0 vs 4.0)
+B18,Late fee cap 50% instead of 15%,high,apply_late_fee,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_late_fee_capped (50.0 vs 15.0)
+B19,format_currency missing thousands separator,low,format_currency,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_format_currency_thousands ($1234.50 vs $1;234.50)
+B20,Exactly-paid invoice reported as partial,medium,payment_status,LLM agent (OpenCode session),1,,, ,accepted_as_is,no,yes,Detected by test_payment_status_paid (partial vs paid); guard used > instead of >=
